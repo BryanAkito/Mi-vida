@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Para Ti ❤️</title>
+<style>
+body{
+  margin:0;
+  background:#f4e6d8;
+  font-family: Arial, Helvetica, sans-serif;
+  overflow:hidden;
+}
+canvas{
+  position:absolute;
+  left:50%;
+  transform:translateX(-50%);
+}
+.texto{
+  position:absolute;
+  left:7%;
+  top:18%;
+  width:36%;
+  color:#333;
+  font-size:18px;
+  line-height:1.6;
+}
+#contador{
+  position:absolute;
+  bottom:40px;
+  width:100%;
+  text-align:center;
+  font-size:16px;
+}
+</style>
+</head>
+<body>
+
+<div class="texto" id="texto"></div>
+<div id="contador"></div>
+<canvas id="canvas"></canvas>
+
+<script>
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let hearts = [];
+let falling = [];
+let t = 0;
+
+// 🌳 Tronco con ramas detalladas
+function drawTree(){
+  ctx.strokeStyle="#6b3e18";
+  ctx.lineCap="round";
+
+  // Tronco
+  ctx.lineWidth=12;
+  ctx.beginPath();
+  ctx.moveTo(canvas.width/2, canvas.height-100);
+  ctx.lineTo(canvas.width/2, canvas.height-260);
+  ctx.stroke();
+
+  // Ramas principales
+  ctx.lineWidth=6;
+  drawBranch(canvas.width/2, canvas.height-230, -80, -90);
+  drawBranch(canvas.width/2, canvas.height-230, 80, -90);
+}
+
+function drawBranch(x,y,dx,dy){
+  ctx.beginPath();
+  ctx.moveTo(x,y);
+  ctx.quadraticCurveTo(x+dx/2, y+dy/2, x+dx, y+dy);
+  ctx.stroke();
+
+  // Subramas
+  ctx.beginPath();
+  ctx.moveTo(x+dx/1.5, y+dy/1.5);
+  ctx.lineTo(x+dx/1.5-20, y+dy/1.5-30);
+  ctx.stroke();
+}
+
+// ❤️ Forma corazón
+function heartShape(t){
+  let x = 16*Math.pow(Math.sin(t),3);
+  let y = 13*Math.cos(t)
+        -5*Math.cos(2*t)
+        -2*Math.cos(3*t)
+        -Math.cos(4*t);
+  return {x,y};
+}
+
+// ✨ Brillo suave
+function drawGlow(){
+  let gradient = ctx.createRadialGradient(
+    canvas.width/2, canvas.height-360, 50,
+    canvas.width/2, canvas.height-360, 200
+  );
+  gradient.addColorStop(0,"rgba(255,100,150,0.4)");
+  gradient.addColorStop(1,"rgba(255,100,150,0)");
+  ctx.fillStyle=gradient;
+  ctx.beginPath();
+  ctx.arc(canvas.width/2, canvas.height-360,200,0,Math.PI*2);
+  ctx.fill();
+}
+
+function animate(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+
+  drawTree();
+
+  // Formación del corazón
+  if(t < Math.PI*2){
+    let pos = heartShape(t);
+    hearts.push({
+      x: canvas.width/2 + pos.x*10,
+      y: canvas.height-360 - pos.y*10,
+      size: Math.random()*15+12
+    });
+    t+=0.03;
+  }
+
+  // Dibujar copa
+  ctx.fillStyle="#ff3366";
+  hearts.forEach(h=>{
+    ctx.font=h.size+"px Arial";
+    ctx.fillText("❤", h.x, h.y);
+  });
+
+  drawGlow();
+
+  // 🌸 Corazones cayendo como pétalos
+  if(Math.random()<0.05){
+    falling.push({
+      x: canvas.width/2 + (Math.random()*200-100),
+      y: canvas.height-380,
+      size: Math.random()*12+10,
+      speed: Math.random()*1+0.5,
+      drift: Math.random()*1-0.5
+    });
+  }
+
+  falling.forEach((p,i)=>{
+    p.y+=p.speed;
+    p.x+=p.drift;
+    ctx.font=p.size+"px Arial";
+    ctx.fillText("❤", p.x, p.y);
+
+    if(p.y > canvas.height){
+      falling.splice(i,1);
+    }
+  });
+
+  requestAnimationFrame(animate);
+}
+
+animate();
+
+// 📝 Texto animado
+const mensaje = "Para el amor de mi vida:\n\nEres mi lugar seguro.\nCada día contigo es un regalo.\n\nTe amo infinitamente ❤️";
+let i=0;
+function escribir(){
+  if(i<mensaje.length){
+    document.getElementById("texto").innerHTML += mensaje.charAt(i).replace("\n","<br>");
+    i++;
+    setTimeout(escribir,40);
+  }
+}
+escribir();
+
+// ⏳ Contador
+const fechaInicio = new Date(2022,2,6);
+function actualizar(){
+  const ahora = new Date();
+  let diff = ahora - fechaInicio;
+
+  let segundos = Math.floor(diff/1000)%60;
+  let minutos = Math.floor(diff/1000/60)%60;
+  let horas = Math.floor(diff/1000/60/60)%24;
+  let dias = Math.floor(diff/1000/60/60/24);
+
+  document.getElementById("contador").innerHTML =
+    "Mi amor por ti comenzó hace: "+
+    dias+" días "+
+    horas+" horas "+
+    minutos+" minutos "+
+    segundos+" segundos";
+}
+setInterval(actualizar,1000);
+</script>
+
+</body>
+</html>
